@@ -1,0 +1,10 @@
+{
+  "name": "PilloraCare — Caregiver & Medication Companion",
+  "description": "Open Agentic Web caregiver and medication companion with shared browser actions, calm voice assistance, bilingual EN/AR RTL support, and BYO-LLM model control.",
+  "requestFramePermissions": [
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

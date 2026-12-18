@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>PilloraCare — Caregiver &amp; Medication Companion</title>
+    <meta
+      name="description"
+      content="Open Agentic Web caregiver and medication companion with shared browser actions, calm voice assistance, bilingual EN/AR RTL support, and BYO-LLM model control."
+    />
+    <meta property="og:title" content="PilloraCare — Caregiver &amp; Medication Companion" />
+    <meta
+      property="og:description"
+      content="Open Agentic Web caregiver and medication companion with shared browser actions, calm voice assistance, bilingual EN/AR RTL support, and BYO-LLM model control."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#0B6E69" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a href="#top" class="brand-link">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+          </span>
+          <span>PilloraCare</span>
+        </a>
+
+        <nav class="topbar-nav" aria-label="Primary navigation">
+          <a href="#schedule-section" data-i18n="navSchedule">Schedule</a>
+          <a href="#caregiver-section" data-i18n="navCaregiver">Caregiver</a>
+          <a href="#assistant-section" data-i18n="navAssistant">Companion</a>
+          <a href="#spec-inspect-trigger" id="nav-spec-link" data-i18n="navSpec">Agent Spec</a>
+        </nav>
+
+        <div class="topbar-action">
+          <label for="lang-select" class="sr-only">Language</label>
+          <select
+            id="lang-select"
+            class="header-select"
+            aria-label="Select interface language"
+          >
+            <option value="en">EN · English</option>
+            <option value="ar">AR · العربية</option>
+            <option value="fr">FR · Français</option>
+            <option value="es">ES · Español</option>
+          </select>
+        </div>
+      </div>
+    </header>
+
+    <main id="top" class="app-shell">
+      <!-- Patient Context, Place Adaptation & Voice Controls -->
+      <section class="patient-strip" aria-labelledby="patient-heading">
+        <div class="patient-identity">
+          <div class="patient-avatar" id="patient-avatar" aria-hidden="true">LA</div>
+          <div>
+            <h1 id="patient-heading" class="patient-name" data-i18n="patientHeading">
+              Layla Al-Mansoor
+            </h1>
+            <div class="meta-line" id="patient-meta-line">
+              <span data-i18n="patientSubtitle">Caregiver &amp; Medication Companion</span>
+              <span class="meta-sep" aria-hidden="true">·</span>
+              <span id="patient-age-label">Age 74</span>
+              <span class="meta-sep" aria-hidden="true">·</span>
+              <span id="patient-caregiver-label">Caregiver: Tariq Al-Mansoor</span>
+              <span class="meta-sep" aria-hidden="true">·</span>
+              <span id="place-time-display" class="tabular-nums"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="workspace-controls">
+          <div class="control-cluster" role="group" aria-label="Place and language context">
+            <label for="place-select" class="sr-only" data-i18n="placeContextLabel">Place Context</label>
+            <select id="place-select" class="compact-select" aria-label="Place or region context">
+              <option value="auto">Context: System Locale</option>
+              <option value="home_en">Place: Home Care (UK/US · EN)</option>
+              <option value="jordan_ar">Place: Amman, Jordan (AR)</option>
+              <option value="france_fr">Place: Paris, France (FR)</option>
+              <option value="spain_es">Place: Madrid, Spain (ES)</option>
+            </select>
+            <button type="button" id="reset-locale-btn" class="btn btn-secondary btn-compact" data-i18n="systemDefaultBtn">
+              System Default
+            </button>
+          </div>
+
+          <div class="control-cluster" role="group" aria-label="Calm voice controls">
+            <button type="button" id="voice-toggle-btn" class="btn btn-soft btn-compact">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+              </svg>
+              <span id="voice-toggle-label">Calm Voice: On</span>
+            </button>
+            <label for="voice-picker-select" class="sr-only" data-i18n="voicePickerLabel">Voice</label>
+            <select id="voice-picker-select" class="compact-select voice-select" aria-label="Select spoken voice">
+              <option value="">Auto (Best Natural Voice)</option>
+            </select>
+            <button type="button" id="test-voice-btn" class="btn btn-secondary btn-compact" data-i18n="testVoiceBtn">
+              Test Voice
+            </button>
+            <button type="button" id="read-schedule-btn" class="btn btn-secondary btn-compact">
+              <span data-i18n="readScheduleBtn">Read Schedule</span>
+            </button>
+            <button type="button" id="stop-voice-btn" class="btn btn-secondary btn-compact" hidden>
+              <span data-i18n="stopVoiceBtn">Stop Voice</span>
+            </button>
+          </div>
+
+          <button type="button" id="open-add-med-btn" class="btn btn-primary btn-compact">
+            <span data-i18n="addMedicationBtn">+ Add Reminder</span>
+            <span class="effect-tag on-dark">write</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Prominent Next Dose & Care Status Hero Card -->
+      <section class="hero-care-card" aria-labelledby="hero-care-heading">
+        <div class="hero-next-dose">
+          <div class="hero-kicker-row">
+            <span class="hero-kicker" id="hero-care-heading" data-i18n="nextDoseHeroLabel">
+              Next Dose &amp; Care Status
+            </span>
+            <span class="hero-countdown tabular-nums" id="hero-countdown-label">
+              Due Now · Scheduled 12:30
+            </span>
+          </div>
+
+          <div class="hero-dose-body">
+            <h2 class="hero-dose-title" id="hero-dose-title">Metformin · 500 mg</h2>
+            <p class="hero-dose-guidance" id="hero-dose-guidance">
+              Take with lunch
+            </p>
+          </div>
+
+          <div class="hero-dose-actions" id="hero-dose-actions">
+            <button type="button" id="hero-mark-taken-btn" class="btn btn-primary btn-hero">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+              <span data-i18n="markTakenBtn">Mark Taken</span>
+              <span class="effect-tag on-dark">write</span>
+            </button>
+            <button type="button" id="hero-snooze-btn" class="btn btn-secondary btn-hero">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+              </svg>
+              <span data-i18n="snoozeBtn">Snooze 30m</span>
+              <span class="effect-tag write">write</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="hero-adherence-box">
+          <div class="adherence-ring-wrap">
+            <svg class="adherence-ring" viewBox="0 0 88 88" width="88" height="88" aria-hidden="true">
+              <circle class="ring-track" cx="44" cy="44" r="36" />
+              <circle
+                class="ring-progress"
+                id="adherence-ring-circle"
+                cx="44"
+                cy="44"
+                r="36"
+                stroke-dasharray="226.19"
+                stroke-dashoffset="169.64"
+              />
+            </svg>
+            <div class="ring-center tabular-nums" id="adherence-ring-pct">25%</div>
+          </div>
+
+          <div class="adherence-details">
+            <div class="adherence-title" data-i18n="dailyAdherenceLabel">Daily Adherence</div>
+            <div class="adherence-stat tabular-nums" id="adherence-summary-text">
+              1 of 4 doses taken today
+            </div>
+            <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="25" id="adherence-progress-bar">
+              <div class="progress-fill" id="adherence-progress-fill" style="width: 25%"></div>
+            </div>
+            <div class="adherence-breakdown tabular-nums" id="adherence-breakdown-text">
+              1 Taken · 1 Due Now · 2 Upcoming
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-voice-strip" id="voice-status-banner" aria-live="polite">
+          <span class="voice-strip-label" id="voice-state-label" data-i18n="voiceReadyLabel">Calm Voice Ready</span>
+          <span class="meta-sep" aria-hidden="true">·</span>
+          <span class="voice-strip-text" id="voice-status-note" data-i18n="voiceIdleHint">
+            Tap Read Schedule or use the microphone inside the companion to speak a request.
+          </span>
+        </div>
+      </section>
+
+      <div class="workspace-grid">
+        <!-- Left Column: Medication Schedule & Caregiver Panel -->
+        <div class="col-primary">
+          <section id="schedule-section" class="panel" aria-labelledby="schedule-heading">
+            <div class="panel-header">
+              <div>
+                <h2 id="schedule-heading" class="panel-title" data-i18n="scheduleTitle">
+                  Today's Medication Schedule
+                </h2>
+                <p class="panel-subtitle" data-i18n="scheduleSubtitle">
+                  Direct buttons, voice commands, and the AI companion share the exact same site-actions.js operations.
+                </p>
+              </div>
+              <button type="button" id="reset-demo-btn" class="btn btn-secondary btn-compact" data-i18n="resetScheduleBtn">
+                Reset Demo Day
+              </button>
+            </div>
+
+            <div id="adherence-guard-box" class="guard-box" aria-live="polite">
+              <div class="guard-head">
+                <div class="guard-title-wrap">
+                  <span class="guard-title" data-i18n="adherenceGuardTitle">Smart Adherence &amp; Schedule Guard</span>
+                  <span id="adherence-guard-context" class="guard-context tabular-nums"></span>
+                </div>
+                <span class="effect-tag read">read</span>
+              </div>
+              <ul id="adherence-guard-steps" class="guard-steps"></ul>
+            </div>
+
+            <div id="medication-list" class="med-list" aria-live="polite"></div>
+          </section>
+
+          <section id="caregiver-section" class="panel" aria-labelledby="caregiver-heading">
+            <div class="panel-header">
+              <div>
+                <h2 id="caregiver-heading" class="panel-title" data-i18n="caregiverTitle">
+                  Caregiver Status &amp; Escalation
+                </h2>
+                <p class="panel-subtitle" data-i18n="caregiverSubtitle">
+                  Urgent alerts and pharmacy refill delegations are irreversible and always require explicit confirmation before sending.
+                </p>
+              </div>
+              <div class="control-cluster">
+                <button type="button" id="direct-pharmacy-btn" class="btn btn-secondary btn-compact">
+                  <span data-i18n="pharmacyRefillBtn">Pharmacy Refill</span>
+                  <span class="effect-tag irreversible">irreversible</span>
+                </button>
+                <button type="button" id="direct-alert-btn" class="btn btn-danger btn-compact">
+                  <span data-i18n="sendAlertBtn">Send Caregiver Alert</span>
+                  <span class="effect-tag irreversible-on-dark">irreversible</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="caregiver-grid">
+              <div class="caregiver-contact">
+                <div class="caregiver-label" data-i18n="primaryCaregiverLabel">Primary Caregiver</div>
+                <div class="caregiver-value" id="caregiver-contact-name">Tariq Al-Mansoor (Son)</div>
+                <div class="meta-line">
+                  <span class="tabular-nums" id="caregiver-phone">+1 (555) 014-8920</span>
+                  <span class="meta-sep" aria-hidden="true">·</span>
+                  <span id="caregiver-channel" data-i18n="caregiverChannel">SMS &amp; Push Escalation</span>
+                </div>
+              </div>
+
+              <div class="caregiver-contact">
+                <div class="caregiver-label" data-i18n="caregiverNoteLabel">Caregiver Notes</div>
+                <div class="caregiver-value" id="caregiver-note-text">
+                  Monitor midday hydration with Metformin.
+                </div>
+              </div>
+            </div>
+
+            <div class="alert-history-wrap">
+              <div class="caregiver-label" data-i18n="recentAlertsLabel">Alert Escalation History</div>
+              <div id="caregiver-alert-log" class="alert-log-list"></div>
+            </div>
+
+            <div class="alert-history-wrap">
+              <div class="caregiver-label" data-i18n="peerDelegationLogLabel">Care &amp; Peer Delegation Log</div>
+              <div id="peer-delegation-log" class="alert-log-list"></div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Right Column: Flagship Agentic Assistant Console & BYO-LLM Settings -->
+        <aside id="assistant-section" class="col-assistant" aria-labelledby="assistant-heading">
+          <section class="panel assistant-panel">
+            <div class="assistant-header">
+              <div>
+                <h2 id="assistant-heading" class="panel-title" data-i18n="assistantTitle">
+                  PilloraCare Agent Companion
+                </h2>
+                <p class="panel-subtitle" id="assistant-mode-caption" data-i18n="assistantSubtitle">
+                  Open Agentic Web console · Dispatches website_* tools in your browser.
+                </p>
+              </div>
+              <button
+                type="button"
+                id="inspect-spec-btn"
+                class="btn btn-secondary btn-compact"
+                data-i18n="inspectSpecBtn"
+              >
+                View agent-network.json &amp; Manifest
+              </button>
+            </div>
+
+            <!-- One-Click Agentic Web Test Prompts -->
+            <div class="quick-prompt-section">
+              <div class="quick-prompt-heading" data-i18n="quickPromptsLabel">
+                One-Click Agentic Web Prompts
+              </div>
+              <div class="quick-prompts" role="group" aria-label="Quick test prompts">
+                <button type="button" class="prompt-card" data-prompt-key="guard">
+                  <span class="prompt-card-title" data-i18n="promptGuard">Check adherence guard &amp; next steps</span>
+                  <span class="prompt-card-tool mono">website_analyze_adherence_guard · read</span>
+                </button>
+                <button type="button" class="prompt-card" data-prompt-key="takeMetformin">
+                  <span class="prompt-card-title" data-i18n="promptTakeMetformin">Mark Metformin as taken</span>
+                  <span class="prompt-card-tool mono">website_mark_dose_taken · write</span>
+                </button>
+                <button type="button" class="prompt-card" data-prompt-key="addAspirin">
+                  <span class="prompt-card-title" data-i18n="promptAddAspirin">Add Aspirin 81mg at 09:00 after breakfast</span>
+                  <span class="prompt-card-tool mono">website_add_medication_reminder · write</span>
+                </button>
+                <button type="button" class="prompt-card prompt-card-alert" data-prompt-key="pharmacyRefill">
+                  <span class="prompt-card-title" data-i18n="promptPharmacyRefill">Request pharmacy refill for Metformin</span>
+                  <span class="prompt-card-tool mono">website_delegate_pharmacy_care · irreversible</span>
+                </button>
+                <button type="button" class="prompt-card prompt-card-alert prompt-card-span" data-prompt-key="sendAlert">
+                  <span class="prompt-card-title" data-i18n="promptSendAlert">Send urgent alert to caregiver</span>
+                  <span class="prompt-card-tool mono">website_send_caregiver_alert · irreversible</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="chat-stream" class="chat-stream" aria-live="polite"></div>
+
+            <form id="chat-form" class="chat-composer">
+              <label for="chat-input" class="sr-only" data-i18n="chatInputLabel">Ask PilloraCare companion</label>
+              <input
+                id="chat-input"
+                type="text"
+                class="chat-input"
+                autocomplete="off"
+                placeholder="Ask about doses, mark taken, snooze, or alert caregiver..."
+              />
+              <button
+                type="button"
+                id="mic-btn"
+                class="btn btn-secondary mic-btn"
+                aria-label="Speak request with microphone"
+                title="Voice input"
+              >
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+                  <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                  <line x1="12" x2="12" y1="19" y2="22" />
+                </svg>
+              </button>
+              <button type="submit" id="chat-send-btn" class="btn btn-primary" data-i18n="sendBtn">
+                Send
+              </button>
+            </form>
+
+            <!-- Visitor-Controlled BYO-LLM Settings Panel -->
+            <div class="settings-disclosure">
+              <button
+                type="button"
+                id="settings-toggle-btn"
+                class="settings-toggle"
+                aria-expanded="false"
+                aria-controls="llm-settings-body"
+              >
+                <span class="settings-toggle-title">
+                  <span data-i18n="modelSettingsTitle">AI Model Settings (BYO-LLM)</span>
+                  <span class="settings-toggle-sub" id="active-provider-summary">Demo Mode (No API Key)</span>
+                </span>
+                <span class="settings-chevron" id="settings-chevron" data-i18n="configureBtn">Configure</span>
+              </button>
+
+              <div id="llm-settings-body" class="settings-body" hidden>
+                <div class="form-field">
+                  <label for="llm-provider-select" class="form-label" data-i18n="providerLabel">Provider Preset</label>
+                  <select id="llm-provider-select" class="form-control">
+                    <option value="demo">Demo Mode (No API Key — Instant Tool Calling)</option>
+                    <option value="otari">Otari (https://api.otari.ai/api/v1)</option>
+                    <option value="openrouter">OpenRouter (https://openrouter.ai/api/v1)</option>
+                    <option value="openai">OpenAI (https://api.openai.com/v1)</option>
+                    <option value="custom">Custom OpenAI-Compatible URL</option>
+                  </select>
+                </div>
+
+                <div id="byo-fields-container" class="settings-body" style="margin-top: 0;" hidden>
+                  <div class="form-field">
+                    <label for="llm-endpoint-input" class="form-label" data-i18n="endpointLabel">API Base URL</label>
+                    <input
+                      id="llm-endpoint-input"
+                      type="url"
+                      class="form-control mono"
+                      placeholder="https://api.otari.ai/api/v1"
+                    />
+                  </div>
+
+                  <div class="form-field">
+                    <label for="llm-model-input" class="form-label" data-i18n="modelLabel">Model ID</label>
+                    <input
+                      id="llm-model-input"
+                      type="text"
+                      class="form-control mono"
+                      placeholder="alibaba/qwen3.8-flash"
+                    />
+                  </div>
+
+                  <div class="form-field">
+                    <label for="llm-apikey-input" class="form-label" data-i18n="apiKeyLabel">Visitor API Key (Browser Only)</label>
+                    <div class="key-row">
+                      <input
+                        id="llm-apikey-input"
+                        type="password"
+                        class="form-control mono"
+                        autocomplete="off"
+                        placeholder="sk-..."
+                      />
+                      <button type="button" id="toggle-key-visibility-btn" class="btn btn-secondary btn-compact" data-i18n="showBtn">
+                        Show
+                      </button>
+                      <button type="button" id="clear-key-btn" class="btn btn-secondary btn-compact" data-i18n="clearBtn">
+                        Clear
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="security-notice" data-i18n="byoSecurityNotice">
+                  Visitor-controlled BYO-LLM: Your provider, model, and API key stay strictly in your browser's localStorage and are never sent in prompts, URLs, tool traces, or peer requests. Always use a key with a spending limit.
+                </div>
+              </div>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <span data-i18n="footerCopy">PilloraCare · Caregiver &amp; Medication Companion · Open Agentic Web Challenge (Social Good)</span>
+      <span class="meta-line" style="margin-top: 0;">
+        <a href="./agent-manifest.json" target="_blank" rel="noopener" style="color: inherit;">agent-manifest.json</a>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <a href="./pilloracare.network.json" target="_blank" rel="noopener" style="color: inherit;">pilloracare.network.json</a>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <a href="./peers/community-pharmacy.network.json" target="_blank" rel="noopener" style="color: inherit;">community-pharmacy.network.json</a>
+      </span>
+    </footer>
+
+    <!-- Mobile Bottom Thumb Bar -->
+    <nav class="mobile-bottom-nav" aria-label="Mobile quick navigation">
+      <a href="#schedule-section" class="mobile-nav-btn active">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+          <line x1="16" y1="2" x2="16" y2="6" />
+          <line x1="8" y1="2" x2="8" y2="6" />
+          <line x1="3" y1="10" x2="21" y2="10" />
+        </svg>
+        <span data-i18n="navSchedule">Schedule</span>
+      </a>
+      <a href="#assistant-section" class="mobile-nav-btn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+        </svg>
+        <span data-i18n="navAssistant">Companion</span>
+      </a>
+      <a href="#caregiver-section" class="mobile-nav-btn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+        </svg>
+        <span data-i18n="navCaregiver">Caregiver</span>
+      </a>
+      <button type="button" id="mobile-spec-btn" class="mobile-nav-btn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="16 18 22 12 16 6" />
+          <polyline points="8 6 2 12 8 18" />
+        </svg>
+        <span data-i18n="navSpec">Agent Spec</span>
+      </button>
+    </nav>
+
+    <!-- Add Medication Reminder Modal -->
+    <div id="add-med-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="add-med-title" hidden>
+      <div class="modal-dialog">
+        <div class="modal-head">
+          <h3 id="add-med-title" class="modal-title" data-i18n="addMedModalTitle">Add Medication Reminder</h3>
+          <button type="button" class="btn btn-secondary btn-compact" data-close-modal="add-med-modal" aria-label="Close modal">
+            <span data-i18n="closeBtn">Close</span>
+          </button>
+        </div>
+
+        <form id="add-med-form" class="settings-body" style="margin-top: 0;">
+          <div class="form-field">
+            <label for="med-name-input" class="form-label" data-i18n="medNameLabel">Medication Name</label>
+            <input id="med-name-input" type="text" class="form-control" required placeholder="e.g., Aspirin" />
+          </div>
+          <div class="form-field">
+            <label for="med-dosage-input" class="form-label" data-i18n="medDosageLabel">Dosage</label>
+            <input id="med-dosage-input" type="text" class="form-control" required placeholder="e.g., 81 mg" />
+          </div>
+          <div class="form-field">
+            <label for="med-time-input" class="form-label" data-i18n="medTimeLabel">Scheduled Time (24h)</label>
+            <input id="med-time-input" type="time" class="form-control tabular-nums" required value="09:00" />
+          </div>
+          <div class="form-field">
+            <label for="med-instructions-input" class="form-label" data-i18n="medInstructionsLabel">Instructions</label>
+            <input id="med-instructions-input" type="text" class="form-control" required placeholder="e.g., Take after breakfast" />
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-secondary" data-close-modal="add-med-modal" data-i18n="cancelBtn">Cancel</button>
+            <button type="submit" class="btn btn-primary" data-i18n="saveReminderBtn">Save Reminder</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Irreversible Action & Peer Visitor Consent Confirmation Modal -->
+    <div id="confirm-modal" class="modal-backdrop" role="alertdialog" aria-modal="true" aria-labelledby="confirm-modal-title" hidden>
+      <div class="modal-dialog">
+        <div class="modal-head">
+          <h3 id="confirm-modal-title" class="modal-title" data-i18n="confirmModalTitle">
+            Confirm Irreversible Caregiver Alert
+          </h3>
+          <span class="effect-tag irreversible" id="confirm-modal-effect-badge">irreversible</span>
+        </div>
+        <p id="confirm-modal-desc" style="color: var(--text-secondary);">
+          This action sends an urgent escalation notice to the primary caregiver and cannot be undone once dispatched.
+        </p>
+        <div id="confirm-modal-details" class="confirm-details"></div>
+        <div class="modal-actions">
+          <button type="button" id="confirm-cancel-btn" class="btn btn-secondary" data-i18n="cancelBtn">Cancel</button>
+          <button type="button" id="confirm-approve-btn" class="btn btn-danger" data-i18n="confirmSendAlertBtn">
+            Confirm &amp; Send Alert
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Spec & Network Inspector Modal -->
+    <div id="spec-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="spec-modal-title" hidden>
+      <div class="modal-dialog modal-wide">
+        <div class="modal-head">
+          <div>
+            <h3 id="spec-modal-title" class="modal-title" data-i18n="specModalTitle">
+              Open Agentic Web Inspector
+            </h3>
+            <p class="panel-subtitle" data-i18n="specModalSubtitle">
+              Live public discovery documents, site-actions.js tool schemas, and runtime trace.
+            </p>
+          </div>
+          <button type="button" class="btn btn-secondary btn-compact" data-close-modal="spec-modal" data-i18n="closeBtn">
+            Close
+          </button>
+        </div>
+
+        <div class="spec-tabs" role="tablist">
+          <button type="button" class="spec-tab active" data-spec-tab="network" role="tab" aria-selected="true">
+            pilloracare.network.json
+          </button>
+          <button type="button" class="spec-tab" data-spec-tab="manifest" role="tab" aria-selected="false">
+            agent-manifest.json
+          </button>
+          <button type="button" class="spec-tab" data-spec-tab="peer" role="tab" aria-selected="false">
+            community-pharmacy.network.json
+          </button>
+          <button type="button" class="spec-tab" data-spec-tab="agentNetwork" role="tab" aria-selected="false">
+            agent-network.json (Resolved)
+          </button>
+          <button type="button" class="spec-tab" data-spec-tab="trace" role="tab" aria-selected="false">
+            Runtime Tool Trace
+          </button>
+        </div>
+
+        <pre id="spec-code-viewer" class="spec-code"></pre>
+
+        <div class="modal-actions">
+          <button type="button" id="copy-spec-btn" class="btn btn-secondary btn-compact" data-i18n="copyJsonBtn">
+            Copy JSON
+          </button>
+          <button type="button" class="btn btn-primary btn-compact" data-close-modal="spec-modal" data-i18n="doneBtn">
+            Done
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

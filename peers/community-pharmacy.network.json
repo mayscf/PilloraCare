@@ -1,0 +1,32 @@
+{
+  "metadata": {
+    "name": "community_pharmacy_agent",
+    "description": "Linked Community Pharmacy & Clinic Agent for checking medication availability and submitting demo prescription refill requests with explicit visitor consent.",
+    "category": "social-good-care-peer",
+    "privacy": "Receives only minimal medication request text and region label. Never receives API keys, authentication tokens, or private user credentials."
+  },
+  "tools": [
+    {
+      "name": "community_pharmacy_agent",
+      "function": {
+        "description": "Checks pharmacy stock availability or initiates a demo prescription refill request.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "taskType": {
+              "type": "string",
+              "enum": ["check_availability", "request_refill"]
+            },
+            "medicationName": {
+              "type": "string"
+            },
+            "requestText": {
+              "type": "string"
+            }
+          },
+          "required": ["taskType", "medicationName", "requestText"]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "metadata": {
+    "description": "Ask about daily medication schedules, run the adherence guard, mark doses taken, snooze doses, add reminders, delegate pharmacy checks with visitor consent, or trigger a caregiver alert in PilloraCare."
+  },
+  "tools": [
+    {
+      "name": "pilloracare_assistant",
+      "function": {
+        "description": "Caregiver and medication companion assistant for PilloraCare. Reads daily schedules, analyzes adherence guardrails, marks doses taken, snoozes doses, adds reminders, delegates pharmacy availability/refill requests to an allowed peer with explicit visitor consent, and initiates urgent caregiver alerts with confirmation.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "request": {
+              "type": "string",
+              "description": "Natural-language request from the patient or caregiver."
+            }
+          },
+          "required": ["request"]
+        }
+      },
+      "instructions": "You are the PilloraCare Caregiver & Medication Companion. Base every factual statement strictly on tool results returned by website_* calls and messages in the current conversation. Never fabricate medication schedules, dosages, adherence statistics, peer responses, or alert confirmations. Use website_get_medication_state and website_analyze_adherence_guard to inspect schedules, overdue risks, meal guidance, and active language/place context. Use website_mark_dose_taken, website_snooze_dose, and website_add_medication_reminder for schedule updates. When checking pharmacy stock or requesting a demo refill, use website_delegate_pharmacy_care, which shows a Visitor Consent Card and sends only minimal request text (never API keys or private credentials) to community_pharmacy_agent. Only invoke website_send_caregiver_alert when the user asks to notify or escalate to the caregiver; because both caregiver alerts and refill delegations are irreversible/consent-gated, the browser runtime requires explicit user confirmation—if the user declines, state plainly that nothing was sent. State plainly what you cannot do, such as providing medical diagnoses, altering clinical prescriptions, or contacting external emergency services directly.",
+      "tools": [
+        "website_get_medication_state",
+        "website_analyze_adherence_guard",
+        "website_mark_dose_taken",
+        "website_snooze_dose",
+        "website_add_medication_reminder",
+        "website_send_caregiver_alert",
+        "website_delegate_pharmacy_care",
+        "./peers/community-pharmacy.network.json"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,172 @@
+{
+  "name": "pilloracare_network",
+  "version": "1.1.0",
+  "category": "social-good",
+  "front_man": "pilloracare_assistant",
+  "hocon": "./pilloracare.network.json",
+  "allowed_peers": [
+    {
+      "name": "community_pharmacy_agent",
+      "network": "./peers/community-pharmacy.network.json",
+      "description": "Community Pharmacy & Clinic Agent for medication availability checks and demo prescription refill requests (requires explicit visitor consent)."
+    }
+  ],
+  "actions": [
+    {
+      "name": "get_medication_state",
+      "toolName": "website_get_medication_state",
+      "description": "Returns current patient profile, daily medications list, adherence status, caregiver contact info, care log, and active language/place context.",
+      "effect": "read",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "statusFilter": {
+            "type": "string",
+            "enum": ["all", "taken", "due", "upcoming"],
+            "description": "Optional status filter to limit returned medications."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "analyze_adherence_guard",
+      "toolName": "website_analyze_adherence_guard",
+      "description": "Smart Adherence & Schedule Guard that evaluates due, overdue, and upcoming doses, meal guidance, and actionable next steps in the active language and place format.",
+      "effect": "read",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "mark_dose_taken",
+      "toolName": "website_mark_dose_taken",
+      "description": "Marks a medication dose as taken immediately and updates the schedule UI and adherence status.",
+      "effect": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "medicationId": {
+            "type": "string",
+            "description": "Unique identifier of the medication item (e.g. med_metformin)."
+          },
+          "medicationName": {
+            "type": "string",
+            "description": "Name of the medication (used if medicationId is omitted)."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "snooze_dose",
+      "toolName": "website_snooze_dose",
+      "description": "Reschedules a medication dose forward by a specified number of minutes (default 30) and updates the UI.",
+      "effect": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "medicationId": {
+            "type": "string",
+            "description": "Unique identifier of the medication item."
+          },
+          "medicationName": {
+            "type": "string",
+            "description": "Name of the medication (used if medicationId is omitted)."
+          },
+          "minutes": {
+            "type": "integer",
+            "minimum": 5,
+            "maximum": 240,
+            "default": 30,
+            "description": "Number of minutes to delay the scheduled dose."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "add_medication_reminder",
+      "toolName": "website_add_medication_reminder",
+      "description": "Adds a new medication with name, dosage, scheduled time, and meal/care instructions to the daily schedule.",
+      "effect": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Medication or supplement name (e.g., Aspirin)."
+          },
+          "dosage": {
+            "type": "string",
+            "description": "Dosage amount and unit (e.g., 81 mg)."
+          },
+          "time": {
+            "type": "string",
+            "description": "Scheduled 24-hour time in HH:MM format (e.g., 09:00)."
+          },
+          "instructions": {
+            "type": "string",
+            "description": "Care or meal guidance (e.g., Take after breakfast)."
+          }
+        },
+        "required": ["name", "dosage", "time"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "send_caregiver_alert",
+      "toolName": "website_send_caregiver_alert",
+      "description": "Sends an urgent caregiver alert/escalation. Irreversible action that requires explicit confirmation in a browser modal before executing.",
+      "effect": "irreversible",
+      "requiresConfirmation": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "description": "Clear reason for alerting the caregiver."
+          },
+          "urgency": {
+            "type": "string",
+            "enum": ["normal", "urgent"],
+            "default": "urgent",
+            "description": "Urgency level of the caregiver escalation."
+          }
+        },
+        "required": ["reason"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "delegate_pharmacy_care",
+      "toolName": "website_delegate_pharmacy_care",
+      "description": "Delegates a medication availability check or demo prescription refill request to the linked Community Pharmacy / Clinic Agent peer. Always requires explicit Visitor Consent Card confirmation before sending minimal request text.",
+      "effect": "irreversible",
+      "requiresConfirmation": true,
+      "peerTarget": "community_pharmacy_agent",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "taskType": {
+            "type": "string",
+            "enum": ["check_availability", "request_refill"],
+            "description": "Whether to check pharmacy stock availability or request a demo prescription refill."
+          },
+          "medicationName": {
+            "type": "string",
+            "description": "Medication name for the pharmacy request (e.g., Metformin)."
+          },
+          "note": {
+            "type": "string",
+            "description": "Optional brief request text (no private credentials)."
+          }
+        },
+        "required": ["taskType", "medicationName"],
+        "additionalProperties": false
+      }
+    }
+  ]
+}
