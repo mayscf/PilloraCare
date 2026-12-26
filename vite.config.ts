@@ -1,5 +1,7 @@
 import fs from 'fs';
 import path from 'path';
+import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vite';
 
 function copyPublicAgentFiles() {
@@ -27,7 +29,7 @@ function copyPublicAgentFiles() {
 
 export default defineConfig(() => {
   return {
-    plugins: [copyPublicAgentFiles()],
+    plugins: [react(), tailwindcss(), copyPublicAgentFiles()],
     resolve: {
       alias: {
         '@': path.resolve(import.meta.dirname, '.'),

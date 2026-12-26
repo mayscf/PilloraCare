@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OpsGuard AI — Conversational Incident Console</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="bg-slate-950 text-slate-100 antialiased h-screen overflow-hidden flex">
+    <!-- Left Sidebar -->
+    <aside class="w-72 shrink-0 border-r border-slate-800 bg-slate-900/70 flex flex-col">
+      <div class="p-4 border-b border-slate-800 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="font-semibold tracking-tight text-slate-100">OpsGuard AI</span>
+          <span class="text-[11px] font-mono text-slate-500">SSE</span>
+        </div>
+        <button id="new-chat-btn" class="w-full rounded-md bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-semibold py-2 px-3 transition-colors">
+          + New Chat
+        </button>
+      </div>
+
+      <div class="p-3 border-b border-slate-800 space-y-2 text-xs">
+        <label class="flex items-center gap-2 text-amber-300 cursor-pointer">
+          <input id="fault-toggle" type="checkbox" class="accent-amber-400" />
+          <span>Fault Injection (503 outage)</span>
+        </label>
+        <select id="fault-target" class="w-full rounded bg-slate-950 border border-slate-700 px-2 py-1.5 font-mono text-[11px] text-slate-200">
+          <option value="query_logs">Target: query_logs</option>
+          <option value="check_service_health">Target: check_service_health</option>
+          <option value="get_recent_deployments">Target: get_recent_deployments</option>
+          <option value="all">Target: all tools</option>
+        </select>
+      </div>
+
+      <div class="px-3 pt-3 pb-1 text-[11px] font-medium text-slate-500">Sessions</div>
+      <div id="session-list" class="flex-1 overflow-y-auto px-2 pb-3 space-y-1 text-xs"></div>
+    </aside>
+
+    <!-- Main Chat Workspace -->
+    <main class="flex-1 flex flex-col min-w-0">
+      <header class="h-14 shrink-0 border-b border-slate-800 px-6 flex items-center justify-between bg-slate-950/80">
+        <div class="text-sm font-medium text-slate-200 truncate" id="active-session-label">New Incident Chat</div>
+        <div class="text-xs font-mono text-slate-500" id="active-req-badge"></div>
+      </header>
+
+      <div id="chat-feed" class="flex-1 overflow-y-auto px-6 py-6 space-y-5 max-w-4xl w-full mx-auto"></div>
+
+      <form id="chat-form" class="shrink-0 border-t border-slate-800 bg-slate-950 px-6 py-4">
+        <div class="max-w-4xl mx-auto flex gap-3 items-end">
+          <textarea
+            id="chat-input"
+            rows="2"
+            placeholder="Paste an alert (e.g. SEV-1 502 outage on payments-gateway) or ask a follow-up..."
+            class="flex-1 rounded-lg bg-slate-900 border border-slate-700 focus:border-cyan-400 focus:outline-none px-3.5 py-2.5 text-sm text-slate-100 resize-none font-mono"
+          ></textarea>
+          <button type="submit" id="send-btn" class="rounded-lg bg-cyan-500 hover:bg-cyan-400 disabled:opacity-50 text-slate-950 font-semibold text-xs px-5 py-3">
+            Send
+          </button>
+        </div>
+      </form>
+    </main>
+
+    <script>
+      let sessionId = null;
+      let streaming = false;
+      const feed = document.getElementById('chat-feed');
+      const sessionList = document.getElementById('session-list');
+      const activeLabel = document.getElementById('active-session-label');
+      const activeBadge = document.getElementById('active-req-badge');
+
+      // Safe Markdown renderer (text-escaped, supports headings, bold, inline code, fenced blocks with Copy)
+      function renderSafeMarkdown(container, text) {
+        container.innerHTML = '';
+        const parts = String(text || '').split(/```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g);
+        for (let i = 0; i < parts.length; i += 3) {
+          const prose = parts[i];
+          if (prose) {
+            const pWrap = document.createElement('div');
+            pWrap.className = 'space-y-1.5 text-sm leading-relaxed text-slate-200 whitespace-pre-wrap';
+            prose.split('\n').forEach((line) => {
+              const el = document.createElement('div');
+              if (line.startsWith('### ')) {
+                el.className = 'font-semibold text-slate-50 pt-1';
+                el.textContent = line.slice(4);
+              } else {
+                // Simple safe inline **bold** and `code` splitting
+                const inlineParts = line.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
+                inlineParts.forEach((seg) => {
+                  if (seg.startsWith('**') && seg.endsWith('**')) {
+                    const b = document.createElement('strong');
+                    b.className = 'font-semibold text-slate-50';
+                    b.textContent = seg.slice(2, -2);
+                    el.appendChild(b);
+                  } else if (seg.startsWith('`') && seg.endsWith('`')) {
+                    const c = document.createElement('code');
+                    c.className = 'font-mono text-xs bg-slate-800 text-cyan-200 px-1 py-0.5 rounded';
+                    c.textContent = seg.slice(1, -1);
+                    el.appendChild(c);
+                  } else {
+                    el.appendChild(document.createTextNode(seg));
+                  }
+                });
+              }
+              pWrap.appendChild(el);
+            });
+            container.appendChild(pWrap);
+          }
+          if (i + 2 < parts.length) {
+            const lang = parts[i + 1] || 'text';
+            const codeText = parts[i + 2];
+            const box = document.createElement('div');
+            box.className = 'my-2 rounded-md border border-slate-800 bg-slate-950 overflow-hidden';
+            const bar = document.createElement('div');
+            bar.className = 'flex items-center justify-between px-3 py-1 bg-slate-900 border-b border-slate-800 text-[11px] font-mono text-slate-400';
+            const lbl = document.createElement('span');
+            lbl.textContent = lang;
+            const copyBtn = document.createElement('button');
+            copyBtn.type = 'button';
+            copyBtn.className = 'text-cyan-300 hover:underline';
+            copyBtn.textContent = 'Copy';
+            copyBtn.onclick = () => {
+              navigator.clipboard.writeText(codeText.trim());
+              copyBtn.textContent = 'Copied';
+              setTimeout(() => (copyBtn.textContent = 'Copy'), 1200);
+            };
+            bar.append(lbl, copyBtn);
+            const pre = document.createElement('pre');
+            pre.className = 'p-3 overflow-x-auto font-mono text-xs text-cyan-200';
+            pre.textContent = codeText.trim();
+            box.append(bar, pre);
+            container.appendChild(box);
+          }
+        }
+      }
+
+      function createAssistantCard() {
+        const wrap = document.createElement('div');
+        wrap.className = 'rounded-lg border border-slate-800 bg-slate-900/70 p-4 space-y-3';
+
+        const details = document.createElement('details');
+        details.className = 'rounded border border-slate-800 bg-slate-950/70 text-xs';
+        const sum = document.createElement('summary');
+        sum.className = 'cursor-pointer px-3 py-2 text-slate-400 hover:text-slate-200 font-medium select-none';
+        sum.textContent = 'Agent Reasoning & Trace (streaming…)';
+        const traceList = document.createElement('div');
+        traceList.className = 'px-3 pb-2.5 space-y-1 font-mono text-[11px] text-slate-400';
+        details.append(sum, traceList);
+
+        const body = document.createElement('div');
+        body.className = 'space-y-2';
+
+        const actions = document.createElement('div');
+        actions.className = 'hidden flex flex-wrap gap-2 pt-2 border-t border-slate-800';
+
+        wrap.append(details, body, actions);
+        feed.appendChild(wrap);
+        feed.scrollTop = feed.scrollHeight;
+        return { wrap, details, sum, traceList, body, actions };
+      }
+
+      function attachActionButtons(actionsEl, requestId, tracePayload) {
+        actionsEl.classList.remove('hidden');
+        actionsEl.innerHTML = '';
+
+        const makeBtn = (label, cls, onClick) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = `px-3 py-1.5 rounded text-xs font-medium ${cls}`;
+          b.textContent = label;
+          b.onclick = onClick;
+          return b;
+        };
+
+        const sendDecision = async (decision) => {
+          if (!sessionId) return;
+          const res = await fetch(`/api/chat/sessions/${encodeURIComponent(sessionId)}/decision`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ request_id: requestId, decision }),
+          });
+          if (res.ok) {
+            const note = document.createElement('div');
+            note.className = 'text-xs font-mono text-slate-400 px-2';
+            note.textContent = `Decision recorded: ${decision.toUpperCase()} for ${requestId}`;
+            feed.appendChild(note);
+            feed.scrollTop = feed.scrollHeight;
+          }
+        };
+
+        actionsEl.append(
+          makeBtn('Approve', 'bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30', () => sendDecision('approve')),
+          makeBtn('Reject', 'bg-rose-500/20 text-rose-300 hover:bg-rose-500/30', () => sendDecision('reject')),
+          makeBtn('Export JSON', 'border border-slate-700 text-slate-200 hover:border-cyan-400', () => {
+            const blob = new Blob([JSON.stringify(tracePayload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${requestId}_trace.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+          }),
+        );
+      }
+
+      async function loadSessions() {
+        const res = await fetch('/api/chat/sessions');
+        if (!res.ok) return;
+        const rows = await res.json();
+        sessionList.innerHTML = '';
+        rows.forEach((s) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `w-full text-left px-2.5 py-2 rounded truncate ${s.session_id === sessionId ? 'bg-cyan-500/15 text-cyan-200' : 'text-slate-400 hover:bg-slate-800/70'}`;
+          btn.textContent = s.title;
+          btn.onclick = () => openSession(s.session_id, s.title);
+          sessionList.appendChild(btn);
+        });
+      }
+
+      async function openSession(sid, title) {
+        sessionId = sid;
+        activeLabel.textContent = title || sid;
+        feed.innerHTML = '';
+        const res = await fetch(`/api/chat/sessions/${encodeURIComponent(sid)}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        activeBadge.textContent = data.active_request_id || '';
+        for (const m of data.messages) {
+          if (m.role === 'user') {
+            const u = document.createElement('div');
+            u.className = 'ml-12 rounded-lg border border-cyan-500/30 bg-cyan-500/10 px-4 py-2.5 text-sm text-slate-100 whitespace-pre-wrap';
+            u.textContent = m.content;
+            feed.appendChild(u);
+          } else if (m.role === 'system') {
+            const sys = document.createElement('div');
+            sys.className = 'text-xs font-mono text-slate-400 px-2';
+            sys.textContent = m.content;
+            feed.appendChild(sys);
+          } else {
+            const card = createAssistantCard();
+            card.sum.textContent = `Agent Reasoning & Trace (${(m.trace_hops || []).length} hops)`;
+            for (const h of m.trace_hops || []) {
+              const line = document.createElement('div');
+              line.textContent = `${h.agent_name}${h.tool_called ? ' → ' + h.tool_called : ''} [${h.status}] ${h.latency_ms}ms`;
+              card.traceList.appendChild(line);
+            }
+            renderSafeMarkdown(card.body, m.content);
+            if (m.request_id) attachActionButtons(card.actions, m.request_id, { request_id: m.request_id, hops: m.trace_hops });
+          }
+        }
+        loadSessions();
+      }
+
+      document.getElementById('new-chat-btn').onclick = () => {
+        sessionId = null;
+        activeLabel.textContent = 'New Incident Chat';
+        activeBadge.textContent = '';
+        feed.innerHTML = '';
+        loadSessions();
+      };
+
+      document.getElementById('chat-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const inputEl = document.getElementById('chat-input');
+        const msg = inputEl.value.trim();
+        if (!msg || streaming) return;
+        inputEl.value = '';
+        streaming = true;
+        document.getElementById('send-btn').disabled = true;
+
+        const u = document.createElement('div');
+        u.className = 'ml-12 rounded-lg border border-cyan-500/30 bg-cyan-500/10 px-4 py-2.5 text-sm text-slate-100 whitespace-pre-wrap';
+        u.textContent = msg;
+        feed.appendChild(u);
+
+        const card = createAssistantCard();
+        let fullText = '';
+
+        try {
+          const res = await fetch('/api/chat/stream', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              session_id: sessionId,
+              message: msg,
+              simulate_tool_failure: document.getElementById('fault-toggle').checked,
+              fault_target_tool: document.getElementById('fault-target').value,
+            }),
+          });
+
+          const reader = res.body.getReader();
+          const decoder = new TextDecoder();
+          let buf = '';
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            buf += decoder.decode(value, { stream: true });
+            const frames = buf.split('\n\n');
+            buf = frames.pop() || '';
+            for (const frame of frames) {
+              let ev = 'message';
+              let raw = '';
+              for (const ln of frame.split('\n')) {
+                if (ln.startsWith('event:')) ev = ln.slice(6).trim();
+                if (ln.startsWith('data:')) raw += ln.slice(5).trim();
+              }
+              if (!raw) continue;
+              const data = JSON.parse(raw);
+              if (ev === 'agent_started') {
+                if (data.session_id) sessionId = data.session_id;
+                const d = document.createElement('div');
+                d.textContent = `▶ ${data.agent} started`;
+                card.traceList.appendChild(d);
+              } else if (ev === 'tool_called') {
+                const d = document.createElement('div');
+                d.textContent = `  ↳ ${data.tool} [${data.status}] ${data.latency_ms ?? ''}ms`;
+                card.traceList.appendChild(d);
+              } else if (ev === 'guardrail_check') {
+                const d = document.createElement('div');
+                d.className = data.verdict === 'block' ? 'text-rose-400' : data.verdict === 'escalate' ? 'text-amber-300' : 'text-emerald-400';
+                d.textContent = `✓ Guardrail: ${data.verdict.toUpperCase()}`;
+                card.traceList.appendChild(d);
+              } else if (ev === 'token') {
+                fullText += data.delta;
+                renderSafeMarkdown(card.body, fullText);
+                feed.scrollTop = feed.scrollHeight;
+              } else if (ev === 'trace_complete') {
+                sessionId = data.session_id;
+                activeBadge.textContent = data.request_id;
+                activeLabel.textContent = `${data.severity} · ${data.service}`;
+                card.sum.textContent = `Agent Reasoning & Trace (${(data.hops || []).length} hops · ${data.total_latency_ms}ms)`;
+                attachActionButtons(card.actions, data.request_id, data);
+                loadSessions();
+              }
+            }
+          }
+        } finally {
+          streaming = false;
+          document.getElementById('send-btn').disabled = false;
+        }
+      });
+
+      loadSessions();
+    </script>
+  </body>
+</html>

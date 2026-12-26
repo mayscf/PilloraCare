@@ -1,0 +1,1157 @@
+{
+  "patients": {
+    "pt_layla_001": {
+      "patient_id": "pt_layla_001",
+      "full_name": "Layla Al-Mansoor",
+      "age": 68,
+      "weight_kg": 69.5,
+      "egfr_ml_min": 56,
+      "timezone": "UTC",
+      "allergies": [
+        "Penicillin"
+      ],
+      "conditions": [
+        "Atrial fibrillation",
+        "Type 2 diabetes",
+        "Hypertension",
+        "Hypothyroidism"
+      ],
+      "dietary_habits": [
+        "Daily green tea",
+        "Occasional spinach salad (vitamin K)",
+        "Morning coffee"
+      ],
+      "caregiver_name": "Tariq Al-Mansoor (Son)",
+      "caregiver_contact": "+1 (555) 014-8920",
+      "updated_at": "2026-12-25T21:10:47.127Z",
+      "medications": [
+        {
+          "id": "med_warfarin",
+          "name": "Warfarin",
+          "generic_name": "warfarin",
+          "rxcui": "11289",
+          "dosage_value": 5,
+          "dosage_unit": "mg",
+          "frequency": "daily",
+          "times_per_day": 1,
+          "scheduled_times": [
+            "20:30"
+          ],
+          "instructions": "Take at same time each evening; keep vitamin K consistent.",
+          "indication": "Atrial fibrillation",
+          "prescriber": "Dr. Sarah Jenkins",
+          "source": "active_profile",
+          "verified_by_rxnorm": true
+        },
+        {
+          "id": "med_metformin",
+          "name": "Metformin",
+          "generic_name": "metformin",
+          "rxcui": "6809",
+          "dosage_value": 500,
+          "dosage_unit": "mg",
+          "frequency": "twice daily",
+          "times_per_day": 2,
+          "scheduled_times": [
+            "08:30",
+            "19:30"
+          ],
+          "instructions": "Take with breakfast and dinner to reduce GI upset.",
+          "indication": "Type 2 diabetes",
+          "prescriber": "Dr. Omar Hassan",
+          "source": "active_profile",
+          "verified_by_rxnorm": true
+        },
+        {
+          "id": "med_lisinopril",
+          "name": "Lisinopril",
+          "generic_name": "lisinopril",
+          "rxcui": "29046",
+          "dosage_value": 10,
+          "dosage_unit": "mg",
+          "frequency": "daily",
+          "times_per_day": 1,
+          "scheduled_times": [
+            "08:30"
+          ],
+          "instructions": "Take in the morning; stay hydrated.",
+          "indication": "Hypertension",
+          "prescriber": "Dr. Sarah Jenkins",
+          "source": "active_profile",
+          "verified_by_rxnorm": true
+        },
+        {
+          "id": "med_levothyroxine",
+          "name": "Levothyroxine",
+          "generic_name": "levothyroxine",
+          "rxcui": "10582",
+          "dosage_value": 75,
+          "dosage_unit": "mcg",
+          "frequency": "daily fasting",
+          "times_per_day": 1,
+          "scheduled_times": [
+            "06:30"
+          ],
+          "instructions": "Empty stomach with water 30–60 min before breakfast or calcium.",
+          "indication": "Hypothyroidism",
+          "prescriber": "Dr. Omar Hassan",
+          "source": "active_profile",
+          "verified_by_rxnorm": true
+        },
+        {
+          "id": "med_atorvastatin",
+          "name": "Atorvastatin",
+          "generic_name": "atorvastatin",
+          "rxcui": "83367",
+          "dosage_value": 20,
+          "dosage_unit": "mg",
+          "frequency": "evening",
+          "times_per_day": 1,
+          "scheduled_times": [
+            "20:30"
+          ],
+          "instructions": "Avoid grapefruit juice.",
+          "indication": "Dyslipidemia",
+          "prescriber": "Dr. Sarah Jenkins",
+          "source": "active_profile",
+          "verified_by_rxnorm": true
+        },
+        {
+          "id": "med_calcium",
+          "name": "Calcium Carbonate",
+          "generic_name": "calcium carbonate",
+          "rxcui": "1897",
+          "dosage_value": 500,
+          "dosage_unit": "mg",
+          "frequency": "daily",
+          "times_per_day": 1,
+          "scheduled_times": [
+            "08:30"
+          ],
+          "instructions": "Take with food; separate 4h from levothyroxine.",
+          "indication": "Bone health",
+          "prescriber": "Dr. Omar Hassan",
+          "source": "active_profile",
+          "verified_by_rxnorm": true
+        }
+      ]
+    }
+  },
+  "chatHistory": {
+    "pt_layla_001": []
+  },
+  "traces": [
+    {
+      "trace_id": "tr_d00b2f7b57",
+      "step_index": 1,
+      "timestamp": "2026-12-25T21:10:49.394Z",
+      "agent": "Orchestrator",
+      "action": "parse_intent_and_route",
+      "status": "completed",
+      "duration_ms": 0,
+      "attempt": 1,
+      "tools_invoked": [
+        "intent_router",
+        "state_initializer",
+        "token_bucket_limiter"
+      ],
+      "summary": "Classified intent 'prescription_ocr_and_audit' for Layla Al-Mansoor. Pipeline: OpticalRxParser → ClinicalInteractionAgent → ChronoScheduleAgent → EmpatheticCareAgent → WatchdogGuardrailAgent.",
+      "payload": {
+        "intent": "prescription_ocr_and_audit",
+        "pipeline": [
+          "OpticalRxParser",
+          "ClinicalInteractionAgent",
+          "ChronoScheduleAgent",
+          "EmpatheticCareAgent",
+          "WatchdogGuardrailAgent"
+        ],
+        "medications_count": 6
+      },
+      "fallback_used": false
+    },
+    {
+      "trace_id": "tr_d00b2f7b57",
+      "step_index": 2,
+      "timestamp": "2026-12-25T21:10:49.396Z",
+      "agent": "OpticalRxParser",
+      "action": "extract_prescription_entities",
+      "status": "completed",
+      "duration_ms": 2.3,
+      "attempt": 1,
+      "tools_invoked": [
+        "rx_regex_parser",
+        "rxnorm_entity_linker"
+      ],
+      "summary": "Extracted 1 medication(s) at 94% confidence.",
+      "payload": {
+        "confidence": 0.94,
+        "extracted_count": 1,
+        "warnings": [],
+        "provider": "local_parser"
+      },
+      "fallback_used": false
+    },
+    {
+      "trace_id": "tr_d00b2f7b57",
+      "step_index": 3,
+      "timestamp": "2026-12-25T21:10:49.398Z",
+      "agent": "ClinicalInteractionAgent",
+      "action": "interaction_and_contraindication_audit",
+      "status": "flagged",
+      "duration_ms": 1.2,
+      "attempt": 1,
+      "tools_invoked": [
+        "rxnorm_lookup",
+        "pairwise_ddi_checker",
+        "food_drug_evaluator",
+        "renal_allergy_screen"
+      ],
+      "summary": "Normalized 7 drugs via RxNorm; found 3 drug-drug (1 major/contraindicated), 5 food-drug, and 1 contraindication(s).",
+      "payload": {
+        "rxnorm_count": 7,
+        "ddi_count": 3,
+        "major_or_contraindicated": 1,
+        "composite_score": 59,
+        "risk_band": "moderate"
+      },
+      "fallback_used": false
+    },
+    {
+      "trace_id": "tr_d00b2f7b57",
+      "step_index": 4,
+      "timestamp": "2026-12-25T21:10:49.399Z",
+      "agent": "ChronoScheduleAgent",
+      "action": "chronotherapy_schedule_optimization",
+      "status": "completed",
+      "duration_ms": 0.6,
+      "attempt": 1,
+      "tools_invoked": [
+        "chronotherapy_window_mapper",
+        "spacing_conflict_resolver",
+        "reminder_channel_queue"
+      ],
+      "summary": "Built 7 chronotherapy dose slot(s) (UTC); resolved 0 absorption/timing conflict(s).",
+      "payload": {
+        "dose_count": 7,
+        "conflicts_resolved": 0,
+        "timezone": "UTC"
+      },
+      "fallback_used": false
+    },
+    {
+      "trace_id": "tr_d00b2f7b57",
+      "step_index": 5,
+      "timestamp": "2026-12-25T21:11:09.449Z",
+      "agent": "EmpatheticCareAgent",
+      "action": "empathetic_clinical_translation",
+      "status": "completed",
+      "duration_ms": 20049.6,
+      "attempt": 1,
+      "tools_invoked": [
+        "gemini_helium_interactions",
+        "plain_language_adapter"
+      ],
+      "summary": "Synthesized grounded patient guidance via Gemini Helium.",
+      "payload": {
+        "provider": "gemini-helium",
+        "action_items": 4,
+        "clinician_questions": 3
+      },
+      "fallback_used": false
+    },
+    {
+      "trace_id": "tr_d00b2f7b57",
+      "step_index": 6,
+      "timestamp": "2026-12-25T21:11:17.897Z",
+      "agent": "EmpatheticCareAgent",
+      "action": "empathetic_clinical_translation",
+      "status": "completed",
+      "duration_ms": 16247.2,
+      "attempt": 1,
+      "tools_invoked": [
+        "gemini_helium_interactions",
+        "plain_language_adapter"
+      ],
+      "summary": "Synthesized grounded patient guidance via Gemini Helium.",
+      "payload": {
+        "provider": "gemini-helium",
+        "action_items": 4,
+        "clinician_questions": 3
+      },
+      "fallback_used": false
+    },
+    {
+      "trace_id": "tr_d00b2f7b57",
+      "step_index": 7,
+      "timestamp": "2026-12-25T21:11:26.152Z",
+      "agent": "EmpatheticCareAgent",
+      "action": "resilience_fallback",
+      "status": "failed",
+      "duration_ms": 0,
+      "attempt": 3,
+      "tools_invoked": [],
+      "summary": "Exhausted retries: Timeout after 12000ms",
+      "payload": {},
+      "fallback_used": true
+    },
+    {
+      "trace_id": "tr_d00b2f7b57",
+      "step_index": 8,
+      "timestamp": "2026-12-25T21:11:26.153Z",
+      "agent": "WatchdogGuardrailAgent",
+      "action": "safety_guardrail_verification",
+      "status": "flagged",
+      "duration_ms": 0.2,
+      "attempt": 1,
+      "tools_invoked": [
+        "dosage_ceiling_validator",
+        "forbidden_phrase_scrubber",
+        "human_escalation_gate"
+      ],
+      "summary": "Verified 16 claims · dosage=PASS · grounding=PASS · escalation=REQUIRED.",
+      "payload": {
+        "approved": true,
+        "flag_count": 1,
+        "human_escalation_required": true,
+        "checked_claims": 16
+      },
+      "fallback_used": false
+    },
+    {
+      "trace_id": "tr_f155da24cc",
+      "step_index": 1,
+      "timestamp": "2026-12-25T21:11:58.671Z",
+      "agent": "Orchestrator",
+      "action": "parse_intent_and_route",
+      "status": "completed",
+      "duration_ms": 0,
+      "attempt": 1,
+      "tools_invoked": [
+        "intent_router",
+        "state_initializer",
+        "token_bucket_limiter"
+      ],
+      "summary": "Classified intent 'prescription_ocr_and_audit' for Layla Al-Mansoor. Pipeline: OpticalRxParser → ClinicalInteractionAgent → ChronoScheduleAgent → EmpatheticCareAgent → WatchdogGuardrailAgent.",
+      "payload": {
+        "intent": "prescription_ocr_and_audit",
+        "pipeline": [
+          "OpticalRxParser",
+          "ClinicalInteractionAgent",
+          "ChronoScheduleAgent",
+          "EmpatheticCareAgent",
+          "WatchdogGuardrailAgent"
+        ],
+        "medications_count": 6
+      },
+      "fallback_used": false
+    },
+    {
+      "trace_id": "tr_f155da24cc",
+      "step_index": 2,
+      "timestamp": "2026-12-25T21:11:58.675Z",
+      "agent": "OpticalRxParser",
+      "action": "extract_prescription_entities",
+      "status": "completed",
+      "duration_ms": 2.9,
+      "attempt": 1,
+      "tools_invoked": [
+        "rx_regex_parser",
+        "rxnorm_entity_linker"
+      ],
+      "summary": "Extracted 1 medication(s) at 94% confidence.",
+      "payload": {
+        "confidence": 0.94,
+        "extracted_count": 1,
+        "warnings": [],
+        "provider": "local_parser"
+      },
+      "fallback_used": false
+    },
+    {
+      "trace_id": "tr_f155da24cc",
+      "step_index": 3,
+      "timestamp": "2026-12-25T21:11:58.677Z",
+      "agent": "ClinicalInteractionAgent",
+      "action": "interaction_and_contraindication_audit",
+      "status": "flagged",
+      "duration_ms": 1.6,
+      "attempt": 1,
+      "tools_invoked": [
+        "rxnorm_lookup",
+        "pairwise_ddi_checker",
+        "food_drug_evaluator",
+        "renal_allergy_screen"
+      ],
+      "summary": "Normalized 7 drugs via RxNorm; found 3 drug-drug (1 major/contraindicated), 5 food-drug, and 1 contraindication(s).",
+      "payload": {
+        "rxnorm_count": 7,
+        "ddi_count": 3,
+        "major_or_contraindicated": 1,
+        "composite_score": 59,
+        "risk_band": "moderate"
+      },
+      "fallback_used": false
+    },
+    {
+      "trace_id": "tr_f155da24cc",
+      "step_index": 4,
+      "timestamp": "2026-12-25T21:11:58.678Z",
+      "agent": "ChronoScheduleAgent",
+      "action": "chronotherapy_schedule_optimization",
+      "status": "completed",
+      "duration_ms": 0.8,
+      "attempt": 1,
+      "tools_invoked": [
+        "chronotherapy_window_mapper",
+        "spacing_conflict_resolver",
+        "reminder_channel_queue"
+      ],
+      "summary": "Built 7 chronotherapy dose slot(s) (UTC); resolved 1 absorption/timing conflict(s).",
+      "payload": {
+        "dose_count": 7,
+        "conflicts_resolved": 1,
+        "timezone": "UTC"
+      },
+      "fallback_used": false
+    },
+    {
+      "trace_id": "tr_f155da24cc",
+      "step_index": 5,
+      "timestamp": "2026-12-25T21:12:01.938Z",
+      "agent": "EmpatheticCareAgent",
+      "action": "empathetic_clinical_translation",
+      "status": "completed",
+      "duration_ms": 3259.9,
+      "attempt": 1,
+      "tools_invoked": [
+        "gemini_helium_interactions",
+        "plain_language_adapter"
+      ],
+      "summary": "Synthesized grounded patient guidance via Gemini Helium.",
+      "payload": {
+        "provider": "gemini-helium",
+        "action_items": 4,
+        "clinician_questions": 3
+      },
+      "fallback_used": false
+    },
+    {
+      "trace_id": "tr_f155da24cc",
+      "step_index": 6,
+      "timestamp": "2026-12-25T21:12:01.939Z",
+      "agent": "WatchdogGuardrailAgent",
+      "action": "safety_guardrail_verification",
+      "status": "flagged",
+      "duration_ms": 0.1,
+      "attempt": 1,
+      "tools_invoked": [
+        "dosage_ceiling_validator",
+        "forbidden_phrase_scrubber",
+        "human_escalation_gate"
+      ],
+      "summary": "Verified 16 claims · dosage=PASS · grounding=PASS · escalation=REQUIRED.",
+      "payload": {
+        "approved": true,
+        "flag_count": 1,
+        "human_escalation_required": true,
+        "checked_claims": 16
+      },
+      "fallback_used": false
+    }
+  ],
+  "doseLogs": [],
+  "lastState": {
+    "pt_layla_001": {
+      "trace_id": "tr_f155da24cc",
+      "intent": "prescription_ocr_and_audit",
+      "user_query": "Check warfarin and ibuprofen",
+      "patient": {
+        "patient_id": "pt_layla_001",
+        "full_name": "Layla Al-Mansoor",
+        "age": 68,
+        "weight_kg": 69.5,
+        "egfr_ml_min": 56,
+        "timezone": "UTC",
+        "allergies": [
+          "Penicillin"
+        ],
+        "conditions": [
+          "Atrial fibrillation",
+          "Type 2 diabetes",
+          "Hypertension",
+          "Hypothyroidism"
+        ],
+        "dietary_habits": [
+          "Daily green tea",
+          "Occasional spinach salad (vitamin K)",
+          "Morning coffee"
+        ],
+        "caregiver_name": "Tariq Al-Mansoor (Son)",
+        "caregiver_contact": "+1 (555) 014-8920",
+        "updated_at": "2026-12-25T21:10:47.127Z",
+        "medications": [
+          {
+            "id": "med_warfarin",
+            "name": "Warfarin",
+            "generic_name": "warfarin",
+            "rxcui": "11289",
+            "dosage_value": 5,
+            "dosage_unit": "mg",
+            "frequency": "daily",
+            "times_per_day": 1,
+            "scheduled_times": [
+              "20:30"
+            ],
+            "instructions": "Take at same time each evening; keep vitamin K consistent.",
+            "indication": "Atrial fibrillation",
+            "prescriber": "Dr. Sarah Jenkins",
+            "source": "active_profile",
+            "verified_by_rxnorm": true
+          },
+          {
+            "id": "med_metformin",
+            "name": "Metformin",
+            "generic_name": "metformin",
+            "rxcui": "6809",
+            "dosage_value": 500,
+            "dosage_unit": "mg",
+            "frequency": "twice daily",
+            "times_per_day": 2,
+            "scheduled_times": [
+              "08:30",
+              "19:30"
+            ],
+            "instructions": "Take with breakfast and dinner to reduce GI upset.",
+            "indication": "Type 2 diabetes",
+            "prescriber": "Dr. Omar Hassan",
+            "source": "active_profile",
+            "verified_by_rxnorm": true
+          },
+          {
+            "id": "med_lisinopril",
+            "name": "Lisinopril",
+            "generic_name": "lisinopril",
+            "rxcui": "29046",
+            "dosage_value": 10,
+            "dosage_unit": "mg",
+            "frequency": "daily",
+            "times_per_day": 1,
+            "scheduled_times": [
+              "08:30"
+            ],
+            "instructions": "Take in the morning; stay hydrated.",
+            "indication": "Hypertension",
+            "prescriber": "Dr. Sarah Jenkins",
+            "source": "active_profile",
+            "verified_by_rxnorm": true
+          },
+          {
+            "id": "med_levothyroxine",
+            "name": "Levothyroxine",
+            "generic_name": "levothyroxine",
+            "rxcui": "10582",
+            "dosage_value": 75,
+            "dosage_unit": "mcg",
+            "frequency": "daily fasting",
+            "times_per_day": 1,
+            "scheduled_times": [
+              "06:30"
+            ],
+            "instructions": "Empty stomach with water 30–60 min before breakfast or calcium.",
+            "indication": "Hypothyroidism",
+            "prescriber": "Dr. Omar Hassan",
+            "source": "active_profile",
+            "verified_by_rxnorm": true
+          },
+          {
+            "id": "med_atorvastatin",
+            "name": "Atorvastatin",
+            "generic_name": "atorvastatin",
+            "rxcui": "83367",
+            "dosage_value": 20,
+            "dosage_unit": "mg",
+            "frequency": "evening",
+            "times_per_day": 1,
+            "scheduled_times": [
+              "20:30"
+            ],
+            "instructions": "Avoid grapefruit juice.",
+            "indication": "Dyslipidemia",
+            "prescriber": "Dr. Sarah Jenkins",
+            "source": "active_profile",
+            "verified_by_rxnorm": true
+          },
+          {
+            "id": "med_calcium",
+            "name": "Calcium Carbonate",
+            "generic_name": "calcium carbonate",
+            "rxcui": "1897",
+            "dosage_value": 500,
+            "dosage_unit": "mg",
+            "frequency": "daily",
+            "times_per_day": 1,
+            "scheduled_times": [
+              "08:30"
+            ],
+            "instructions": "Take with food; separate 4h from levothyroxine.",
+            "indication": "Bone health",
+            "prescriber": "Dr. Omar Hassan",
+            "source": "active_profile",
+            "verified_by_rxnorm": true
+          }
+        ]
+      },
+      "rxnorm_matches": {
+        "warfarin": {
+          "rxcui": "11289",
+          "generic_name": "warfarin",
+          "brand_names": [
+            "Coumadin",
+            "Jantoven"
+          ],
+          "drug_class": "Vitamin K Antagonist (Anticoagulant)",
+          "fda_boxed_warning": "Major or fatal bleeding risk. Routine INR monitoring required.",
+          "cyp_pathways": [
+            "CYP2C9",
+            "CYP3A4",
+            "CYP1A2"
+          ],
+          "chronotherapy_window": "evening",
+          "food_guidance": "Keep vitamin K intake consistent daily",
+          "narrow_therapeutic_index": true,
+          "half_life_hours": 40
+        },
+        "metformin": {
+          "rxcui": "6809",
+          "generic_name": "metformin",
+          "brand_names": [
+            "Glucophage",
+            "Glumetza"
+          ],
+          "drug_class": "Biguanide (Antidiabetic)",
+          "fda_boxed_warning": "Lactic acidosis risk in severe renal impairment (eGFR < 30 mL/min).",
+          "cyp_pathways": [],
+          "chronotherapy_window": "meals",
+          "food_guidance": "Take with meals to reduce GI upset",
+          "narrow_therapeutic_index": false,
+          "half_life_hours": 6.2
+        },
+        "lisinopril": {
+          "rxcui": "29046",
+          "generic_name": "lisinopril",
+          "brand_names": [
+            "Prinivil",
+            "Zestril"
+          ],
+          "drug_class": "ACE Inhibitor",
+          "fda_boxed_warning": "Fetal toxicity; avoid in pregnancy.",
+          "cyp_pathways": [],
+          "chronotherapy_window": "morning",
+          "food_guidance": "With or without food",
+          "narrow_therapeutic_index": false,
+          "half_life_hours": 12
+        },
+        "levothyroxine": {
+          "rxcui": "10582",
+          "generic_name": "levothyroxine",
+          "brand_names": [
+            "Synthroid",
+            "Euthyrox"
+          ],
+          "drug_class": "Thyroid Hormone",
+          "fda_boxed_warning": "Not for treatment of obesity or weight loss.",
+          "cyp_pathways": [],
+          "chronotherapy_window": "fasting_am",
+          "food_guidance": "Empty stomach 30–60 min before breakfast or coffee",
+          "narrow_therapeutic_index": true,
+          "half_life_hours": 168
+        },
+        "atorvastatin": {
+          "rxcui": "83367",
+          "generic_name": "atorvastatin",
+          "brand_names": [
+            "Lipitor"
+          ],
+          "drug_class": "HMG-CoA Reductase Inhibitor (Statin)",
+          "cyp_pathways": [
+            "CYP3A4"
+          ],
+          "chronotherapy_window": "evening",
+          "food_guidance": "Avoid grapefruit juice",
+          "narrow_therapeutic_index": false,
+          "half_life_hours": 14
+        },
+        "calcium carbonate": {
+          "rxcui": "1897",
+          "generic_name": "calcium carbonate",
+          "brand_names": [
+            "Caltrate",
+            "Tums"
+          ],
+          "drug_class": "Mineral Supplement / Antacid",
+          "cyp_pathways": [],
+          "chronotherapy_window": "midday",
+          "food_guidance": "Take with food; keep 4h away from thyroid meds",
+          "narrow_therapeutic_index": false,
+          "half_life_hours": 6
+        },
+        "ibuprofen": {
+          "rxcui": "5640",
+          "generic_name": "ibuprofen",
+          "brand_names": [
+            "Advil",
+            "Motrin"
+          ],
+          "drug_class": "NSAID",
+          "fda_boxed_warning": "Increased cardiovascular thrombotic and GI bleeding risk.",
+          "cyp_pathways": [
+            "CYP2C9"
+          ],
+          "chronotherapy_window": "flexible",
+          "food_guidance": "Take with food",
+          "narrow_therapeutic_index": false,
+          "half_life_hours": 2
+        }
+      },
+      "drug_interactions": [
+        {
+          "id": "ddi_12d6f7",
+          "drug_a": "Calcium Carbonate",
+          "drug_b": "Levothyroxine",
+          "severity": "moderate",
+          "mechanism": "Chelation and adsorption in the GI tract",
+          "clinical_effect": "Reduces levothyroxine absorption by 20–40%, risking subtherapeutic TSH control.",
+          "recommendation": "Separate doses by at least 4 hours (e.g., levothyroxine 06:30 fasting, calcium at 12:30 lunch).",
+          "evidence_level": "Established",
+          "risk_contribution": 22
+        },
+        {
+          "id": "ddi_29ee85",
+          "drug_a": "Ibuprofen",
+          "drug_b": "Lisinopril",
+          "severity": "moderate",
+          "mechanism": "NSAID-mediated afferent arteriolar vasoconstriction ('triple whammy' risk)",
+          "clinical_effect": "Reduced blood pressure control and increased risk of acute kidney injury.",
+          "recommendation": "Avoid regular NSAID use; monitor blood pressure, hydration, and creatinine/eGFR.",
+          "evidence_level": "Established",
+          "risk_contribution": 26
+        },
+        {
+          "id": "ddi_393790",
+          "drug_a": "Ibuprofen",
+          "drug_b": "Warfarin",
+          "severity": "major",
+          "mechanism": "CYP2C9 inhibition + gastric mucosal injury & platelet inhibition",
+          "clinical_effect": "Markedly elevated risk of severe gastrointestinal and systemic bleeding.",
+          "recommendation": "Avoid concomitant NSAID use; consult clinician about safer alternatives (e.g., low-dose acetaminophen with INR monitoring).",
+          "evidence_level": "Established",
+          "risk_contribution": 42
+        }
+      ],
+      "food_interactions": [
+        {
+          "id": "food_35f0ea",
+          "drug": "Atorvastatin",
+          "food_or_beverage": "Grapefruit / Grapefruit Juice",
+          "severity": "minor",
+          "clinical_effect": "Inhibits intestinal CYP3A4, elevating statin blood levels and muscle-pain risk.",
+          "recommendation": "Avoid grapefruit juice or discuss a non-CYP3A4 statin with your prescriber.",
+          "risk_contribution": 9
+        },
+        {
+          "id": "food_1b52a8",
+          "drug": "Levothyroxine",
+          "food_or_beverage": "Morning Coffee / Dairy / High-Fiber Meals",
+          "severity": "minor",
+          "clinical_effect": "Reduces intestinal absorption of levothyroxine.",
+          "recommendation": "Take with plain water 30–60 minutes before coffee, breakfast, or supplements.",
+          "risk_contribution": 12
+        },
+        {
+          "id": "food_ab66b0",
+          "drug": "Metformin",
+          "food_or_beverage": "Alcohol",
+          "severity": "minor",
+          "clinical_effect": "Increases risk of lactic acidosis and hypoglycemia during fasting.",
+          "recommendation": "Always take metformin with meals and avoid excess alcohol.",
+          "risk_contribution": 7.2
+        },
+        {
+          "id": "food_883337",
+          "drug": "Warfarin",
+          "food_or_beverage": "Leafy Greens / Vitamin K Fluctuations",
+          "severity": "moderate",
+          "clinical_effect": "Sudden spikes or drops in vitamin K intake directly destabilize INR control.",
+          "recommendation": "Keep daily intake of spinach, kale, and broccoli consistent rather than avoiding completely.",
+          "risk_contribution": 18
+        },
+        {
+          "id": "food_5c5229",
+          "drug": "Warfarin",
+          "food_or_beverage": "Alcohol",
+          "severity": "minor",
+          "clinical_effect": "Acute alcohol use elevates INR and increases gastric bleeding risk.",
+          "recommendation": "Limit alcohol strictly per prescriber advice and avoid binge intake.",
+          "risk_contribution": 12.6
+        }
+      ],
+      "contraindications": [
+        {
+          "drug": "Ibuprofen",
+          "reason": "Age >= 65 increases GI bleed, blood pressure, and renal risks from systemic NSAIDs (Beers criteria cue).",
+          "severity": "moderate",
+          "trigger_type": "age",
+          "recommendation": "Prefer lowest effective duration or consult clinician for safer analgesia."
+        }
+      ],
+      "risk_radar": {
+        "drug_drug_risk": 90,
+        "food_drug_risk": 58.8,
+        "dosage_risk": 10,
+        "renal_hepatic_risk": 62,
+        "chronotherapy_conflict": 44,
+        "adherence_complexity": 98,
+        "composite_score": 59,
+        "risk_band": "moderate"
+      },
+      "schedule": [
+        {
+          "id": "dose_med_levothyroxine_0",
+          "medication_id": "med_levothyroxine",
+          "medication_name": "Levothyroxine",
+          "dosage_label": "75 mcg",
+          "time_local": "06:30",
+          "timezone": "UTC",
+          "day_offset": 0,
+          "window_label": "Fasting AM",
+          "food_rule": "Empty stomach 30–60 min before breakfast or coffee",
+          "rationale": "Optimal empty-stomach absorption 30–60 min before food or coffee.",
+          "status": "taken",
+          "taken_at": "2026-12-25T21:10:49.398Z",
+          "reminder_channels": [
+            "push",
+            "sms",
+            "caregiver_escalation"
+          ]
+        },
+        {
+          "id": "dose_med_metformin_0",
+          "medication_id": "med_metformin",
+          "medication_name": "Metformin",
+          "dosage_label": "500 mg",
+          "time_local": "08:30",
+          "timezone": "UTC",
+          "day_offset": 0,
+          "window_label": "Morning",
+          "food_rule": "Take with meals to reduce GI upset",
+          "rationale": "Twice-daily meal-paired dosing reduces GI upset and stabilizes plasma trough.",
+          "status": "due_now",
+          "reminder_channels": [
+            "push",
+            "caregiver_digest"
+          ]
+        },
+        {
+          "id": "dose_med_lisinopril_0",
+          "medication_id": "med_lisinopril",
+          "medication_name": "Lisinopril",
+          "dosage_label": "10 mg",
+          "time_local": "08:30",
+          "timezone": "UTC",
+          "day_offset": 0,
+          "window_label": "Morning",
+          "food_rule": "With or without food",
+          "rationale": "Morning dosing aligns with daytime blood pressure & sympathetic rhythm.",
+          "status": "due_now",
+          "reminder_channels": [
+            "push",
+            "caregiver_digest"
+          ]
+        },
+        {
+          "id": "dose_med_calcium_0",
+          "medication_id": "med_calcium",
+          "medication_name": "Calcium Carbonate",
+          "dosage_label": "500 mg",
+          "time_local": "10:30",
+          "timezone": "UTC",
+          "day_offset": 0,
+          "window_label": "Morning",
+          "food_rule": "Take with food; keep 4h away from thyroid meds",
+          "rationale": "Midday slot prevents chelation with fasting morning medications.",
+          "status": "due_now",
+          "reminder_channels": [
+            "push",
+            "caregiver_digest"
+          ],
+          "conflict_note": "Auto-shifted +120 min to prevent absorption interference with Levothyroxine."
+        },
+        {
+          "id": "dose_med_metformin_1",
+          "medication_id": "med_metformin",
+          "medication_name": "Metformin",
+          "dosage_label": "500 mg",
+          "time_local": "19:30",
+          "timezone": "UTC",
+          "day_offset": 0,
+          "window_label": "Evening",
+          "food_rule": "Take with meals to reduce GI upset",
+          "rationale": "Twice-daily meal-paired dosing reduces GI upset and stabilizes plasma trough.",
+          "status": "scheduled",
+          "reminder_channels": [
+            "push",
+            "caregiver_digest"
+          ]
+        },
+        {
+          "id": "dose_med_warfarin_0",
+          "medication_id": "med_warfarin",
+          "medication_name": "Warfarin",
+          "dosage_label": "5 mg",
+          "time_local": "20:30",
+          "timezone": "UTC",
+          "day_offset": 0,
+          "window_label": "Bedtime",
+          "food_rule": "Keep vitamin K intake consistent daily",
+          "rationale": "Evening dosing matches peak hepatic lipid synthesis and consistent INR rhythm.",
+          "status": "scheduled",
+          "reminder_channels": [
+            "push",
+            "sms",
+            "caregiver_escalation"
+          ]
+        },
+        {
+          "id": "dose_med_atorvastatin_0",
+          "medication_id": "med_atorvastatin",
+          "medication_name": "Atorvastatin",
+          "dosage_label": "20 mg",
+          "time_local": "20:30",
+          "timezone": "UTC",
+          "day_offset": 0,
+          "window_label": "Bedtime",
+          "food_rule": "Avoid grapefruit juice",
+          "rationale": "Evening dosing matches peak hepatic lipid synthesis and consistent INR rhythm.",
+          "status": "scheduled",
+          "reminder_channels": [
+            "push",
+            "caregiver_digest"
+          ]
+        }
+      ],
+      "schedule_conflicts": [
+        {
+          "drug_a": "Levothyroxine",
+          "drug_b": "Calcium Carbonate",
+          "original_gap_minutes": 120,
+          "required_gap_minutes": 240,
+          "resolution": "Moved Calcium Carbonate from 08:30 to 10:30 to enforce a 4-hour separation from Levothyroxine.",
+          "resolved_time_drug_b": "10:30"
+        }
+      ],
+      "care_guidance": "There is a **major interaction** between **warfarin** and **ibuprofen**, so you should avoid taking them together. Combining ibuprofen with warfarin markedly increases your risk of severe stomach and systemic bleeding. Because ibuprofen also interacts with your **lisinopril**—potentially reducing blood pressure control and straining your kidneys—and carries added bleeding, blood pressure, and kidney risks for adults aged 65 and older, it is best to avoid it.\n\nPlease reach out to your clinician or pharmacist before taking any pain reliever so they can recommend a safer option for you, such as low-dose acetaminophen with appropriate INR monitoring. Keep taking your prescribed **warfarin** and other regular medications exactly as directed unless your clinician advises a change.\n\nWhile we are reviewing your profile, there is one other small timing reminder: separate your **levothyroxine** and **calcium carbonate** by at least 4 hours so your body can absorb the levothyroxine properly. Taking levothyroxine with plain water 30–60 minutes before breakfast or coffee, and moving calcium carbonate to later in the morning (such as 10:30 or lunchtime), helps keep both working well for you.",
+      "care_action_items": [
+        "Take Levothyroxine (75 mcg) at 06:30 · Fasting AM (Empty stomach 30–60 min before breakfast or coffee).",
+        "Take Metformin (500 mg) at 08:30 · Morning (Take with meals to reduce GI upset).",
+        "Take Lisinopril (10 mg) at 08:30 · Morning (With or without food).",
+        "Take Calcium Carbonate (500 mg) at 10:30 · Morning (Take with food; keep 4h away from thyroid meds)."
+      ],
+      "clinician_questions": [
+        "Should we review the combination of Calcium Carbonate and Levothyroxine?",
+        "Should we review the combination of Ibuprofen and Lisinopril?",
+        "Should we review the combination of Ibuprofen and Warfarin?"
+      ],
+      "guardrail_verdict": {
+        "approved": true,
+        "dosage_bounds_passed": true,
+        "hallucination_check_passed": true,
+        "human_escalation_required": true,
+        "checked_claims": 16,
+        "flags": [
+          {
+            "code": "MAJOR_DDI_ESCALATION",
+            "severity": "major",
+            "message": "Major interaction: Ibuprofen + Warfarin",
+            "requires_human_escalation": true,
+            "remediation": "Avoid concomitant NSAID use; consult clinician about safer alternatives (e.g., low-dose acetaminophen with INR monitoring)."
+          }
+        ],
+        "sanitized_guidance": "There is a **major interaction** between **warfarin** and **ibuprofen**, so you should avoid taking them together. Combining ibuprofen with warfarin markedly increases your risk of severe stomach and systemic bleeding. Because ibuprofen also interacts with your **lisinopril**—potentially reducing blood pressure control and straining your kidneys—and carries added bleeding, blood pressure, and kidney risks for adults aged 65 and older, it is best to avoid it.\n\nPlease reach out to your clinician or pharmacist before taking any pain reliever so they can recommend a safer option for you, such as low-dose acetaminophen with appropriate INR monitoring. Keep taking your prescribed **warfarin** and other regular medications exactly as directed unless your clinician advises a change.\n\nWhile we are reviewing your profile, there is one other small timing reminder: separate your **levothyroxine** and **calcium carbonate** by at least 4 hours so your body can absorb the levothyroxine properly. Taking levothyroxine with plain water 30–60 minutes before breakfast or coffee, and moving calcium carbonate to later in the morning (such as 10:30 or lunchtime), helps keep both working well for you.",
+        "escalation_reason": "Major interaction: Ibuprofen + Warfarin"
+      },
+      "trace_events": [
+        {
+          "trace_id": "tr_f155da24cc",
+          "step_index": 1,
+          "timestamp": "2026-12-25T21:11:58.671Z",
+          "agent": "Orchestrator",
+          "action": "parse_intent_and_route",
+          "status": "completed",
+          "duration_ms": 0,
+          "attempt": 1,
+          "tools_invoked": [
+            "intent_router",
+            "state_initializer",
+            "token_bucket_limiter"
+          ],
+          "summary": "Classified intent 'prescription_ocr_and_audit' for Layla Al-Mansoor. Pipeline: OpticalRxParser → ClinicalInteractionAgent → ChronoScheduleAgent → EmpatheticCareAgent → WatchdogGuardrailAgent.",
+          "payload": {
+            "intent": "prescription_ocr_and_audit",
+            "pipeline": [
+              "OpticalRxParser",
+              "ClinicalInteractionAgent",
+              "ChronoScheduleAgent",
+              "EmpatheticCareAgent",
+              "WatchdogGuardrailAgent"
+            ],
+            "medications_count": 6
+          },
+          "fallback_used": false
+        },
+        {
+          "trace_id": "tr_f155da24cc",
+          "step_index": 2,
+          "timestamp": "2026-12-25T21:11:58.675Z",
+          "agent": "OpticalRxParser",
+          "action": "extract_prescription_entities",
+          "status": "completed",
+          "duration_ms": 2.9,
+          "attempt": 1,
+          "tools_invoked": [
+            "rx_regex_parser",
+            "rxnorm_entity_linker"
+          ],
+          "summary": "Extracted 1 medication(s) at 94% confidence.",
+          "payload": {
+            "confidence": 0.94,
+            "extracted_count": 1,
+            "warnings": [],
+            "provider": "local_parser"
+          },
+          "fallback_used": false
+        },
+        {
+          "trace_id": "tr_f155da24cc",
+          "step_index": 3,
+          "timestamp": "2026-12-25T21:11:58.677Z",
+          "agent": "ClinicalInteractionAgent",
+          "action": "interaction_and_contraindication_audit",
+          "status": "flagged",
+          "duration_ms": 1.6,
+          "attempt": 1,
+          "tools_invoked": [
+            "rxnorm_lookup",
+            "pairwise_ddi_checker",
+            "food_drug_evaluator",
+            "renal_allergy_screen"
+          ],
+          "summary": "Normalized 7 drugs via RxNorm; found 3 drug-drug (1 major/contraindicated), 5 food-drug, and 1 contraindication(s).",
+          "payload": {
+            "rxnorm_count": 7,
+            "ddi_count": 3,
+            "major_or_contraindicated": 1,
+            "composite_score": 59,
+            "risk_band": "moderate"
+          },
+          "fallback_used": false
+        },
+        {
+          "trace_id": "tr_f155da24cc",
+          "step_index": 4,
+          "timestamp": "2026-12-25T21:11:58.678Z",
+          "agent": "ChronoScheduleAgent",
+          "action": "chronotherapy_schedule_optimization",
+          "status": "completed",
+          "duration_ms": 0.8,
+          "attempt": 1,
+          "tools_invoked": [
+            "chronotherapy_window_mapper",
+            "spacing_conflict_resolver",
+            "reminder_channel_queue"
+          ],
+          "summary": "Built 7 chronotherapy dose slot(s) (UTC); resolved 1 absorption/timing conflict(s).",
+          "payload": {
+            "dose_count": 7,
+            "conflicts_resolved": 1,
+            "timezone": "UTC"
+          },
+          "fallback_used": false
+        },
+        {
+          "trace_id": "tr_f155da24cc",
+          "step_index": 5,
+          "timestamp": "2026-12-25T21:12:01.938Z",
+          "agent": "EmpatheticCareAgent",
+          "action": "empathetic_clinical_translation",
+          "status": "completed",
+          "duration_ms": 3259.9,
+          "attempt": 1,
+          "tools_invoked": [
+            "gemini_helium_interactions",
+            "plain_language_adapter"
+          ],
+          "summary": "Synthesized grounded patient guidance via Gemini Helium.",
+          "payload": {
+            "provider": "gemini-helium",
+            "action_items": 4,
+            "clinician_questions": 3
+          },
+          "fallback_used": false
+        },
+        {
+          "trace_id": "tr_f155da24cc",
+          "step_index": 6,
+          "timestamp": "2026-12-25T21:12:01.939Z",
+          "agent": "WatchdogGuardrailAgent",
+          "action": "safety_guardrail_verification",
+          "status": "flagged",
+          "duration_ms": 0.1,
+          "attempt": 1,
+          "tools_invoked": [
+            "dosage_ceiling_validator",
+            "forbidden_phrase_scrubber",
+            "human_escalation_gate"
+          ],
+          "summary": "Verified 16 claims · dosage=PASS · grounding=PASS · escalation=REQUIRED.",
+          "payload": {
+            "approved": true,
+            "flag_count": 1,
+            "human_escalation_required": true,
+            "checked_claims": 16
+          },
+          "fallback_used": false
+        }
+      ],
+      "errors": [],
+      "ocr_result": {
+        "raw_text": "Ibuprofen 400mg twice daily",
+        "extracted_medications": [
+          {
+            "id": "med_bc38cf",
+            "name": "Ibuprofen",
+            "generic_name": "ibuprofen",
+            "rxcui": "5640",
+            "dosage_value": 400,
+            "dosage_unit": "mg",
+            "frequency": "2x daily",
+            "times_per_day": 2,
+            "scheduled_times": [
+              "08:30",
+              "19:30"
+            ],
+            "instructions": "twice daily",
+            "indication": "Imported from prescription",
+            "prescriber": "OCR Import",
+            "source": "text_ocr",
+            "verified_by_rxnorm": true
+          }
+        ],
+        "confidence": 0.94,
+        "source_type": "text_ocr",
+        "warnings": []
+      },
+      "llm_provider": "gemini-helium",
+      "completed_at": "2026-12-25T21:12:01.939Z"
+    }
+  }
+}
